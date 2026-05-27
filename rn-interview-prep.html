@@ -918,14 +918,183 @@ footer .grad-text{
 }
 .compare-table td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
 .compare-table tr:last-child td{border-bottom:none}
+
+/* ======= PAGE LAYOUT ======= */
+.page-wrap{position:relative;z-index:1;display:flex;min-height:100vh;}
+.page-main{flex:1;min-width:0;}
+
+/* ======= SIDEBAR ======= */
+:root{--sidebar-w:258px;}
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:sticky;top:0;align-self:flex-start;
+  height:100vh;overflow:hidden;
+  z-index:50;
+  transition:left 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+@media(max-width:899px){
+  .sidebar{
+    position:fixed;left:calc(-1 * var(--sidebar-w));top:0;
+    height:100%;z-index:200;box-shadow:none;
+  }
+  .sidebar.open{left:0;box-shadow:4px 0 24px rgba(0,0,0,0.4);}
+}
+@media(min-width:900px){
+  body{padding-bottom:0;}
+  .fab{display:none!important;}
+}
+.sidebar-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.55);
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  z-index:199;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.25s;
+}
+.sidebar-overlay.open{opacity:1;pointer-events:auto;}
+
+/* Sidebar internals */
+.sb-tab-label{
+  padding:13px 13px 8px;
+  font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;
+  color:var(--text-dim);border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.sb-scroll{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;}
+.sb-item{
+  display:flex;align-items:center;gap:9px;
+  padding:10px 12px;cursor:pointer;
+  font-size:12.5px;color:var(--text-mute);
+  transition:background 0.15s,color 0.15s;
+  border-left:2px solid transparent;
+  line-height:1.35;
+  user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.sb-item:hover,.sb-item:active{background:var(--surface-2);color:var(--text);}
+.sb-item.active{color:var(--text);border-left-color:var(--violet);background:rgba(139,92,246,0.06);}
+.sb-num{
+  width:22px;height:22px;border-radius:6px;
+  background:var(--surface-3);color:var(--text);
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;flex-shrink:0;
+  transition:background 0.15s;
+}
+.sb-item.active .sb-num,.sb-cat.open .sb-cat-num{background:var(--grad);color:#fff;}
+
+/* Nested interview categories */
+.sb-cat-header{
+  display:flex;align-items:center;gap:9px;
+  padding:10px 12px;cursor:pointer;
+  font-size:12.5px;font-weight:600;color:var(--text-mute);
+  transition:background 0.15s,color 0.15s;
+  border-left:2px solid transparent;
+  user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.sb-cat-header:hover{background:var(--surface-2);color:var(--text);}
+.sb-cat.open>.sb-cat-header{color:var(--text);border-left-color:var(--cyan);}
+.sb-cat-chev{margin-left:auto;flex-shrink:0;transition:transform 0.25s;color:var(--text-dim);}
+.sb-cat-chev svg{width:14px;height:14px;stroke-width:2.2;}
+.sb-cat.open>.sb-cat-header>.sb-cat-chev{transform:rotate(180deg);}
+.sb-cat-qs{max-height:0;overflow:hidden;transition:max-height 0.3s ease;}
+.sb-cat.open>.sb-cat-qs{max-height:800px;}
+.sb-question{
+  padding:8px 13px 8px 40px;
+  font-size:11.5px;color:var(--text-dim);line-height:1.45;
+  cursor:pointer;border-left:2px solid transparent;
+  transition:background 0.15s,color 0.15s;
+  user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.sb-question:hover{background:var(--surface-2);color:var(--text-mute);}
+.sb-question.active{color:var(--cyan);border-left-color:var(--cyan);background:rgba(6,182,212,0.05);}
+
+/* Hamburger — mobile only */
+.menu-btn{display:flex;}
+@media(min-width:900px){.menu-btn{display:none;}}
+
+/* ======= INTERVIEW TAB ======= */
+.iv-welcome{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:320px;text-align:center;
+  color:var(--text-dim);font-size:13.5px;
+  border:1px dashed var(--border);border-radius:var(--r-lg);
+  padding:40px 20px;margin:20px 14px;
+}
+.iv-welcome svg{width:44px;height:44px;margin-bottom:14px;color:var(--text-dim);}
+.iv-welcome h3{font-size:15px;font-weight:600;color:var(--text-mute);margin-bottom:8px;}
+.iv-welcome p{font-size:13px;color:var(--text-dim);max-width:260px;}
+.iv-qcard{
+  margin:14px 12px;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--r-lg);
+  overflow:hidden;display:none;
+}
+.iv-qcard.show{display:block;animation:fadeIn 0.25s ease;}
+.iv-qhead{
+  padding:16px 18px;
+  background:var(--grad-soft);
+  border-bottom:1px solid rgba(139,92,246,0.15);
+}
+.iv-cat-label{
+  font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;
+  color:var(--violet);margin-bottom:6px;
+}
+.iv-qtitle{font-size:16px;font-weight:700;letter-spacing:-0.01em;line-height:1.3;margin-bottom:3px;}
+.iv-qtitle-sub{font-size:12.5px;color:var(--text-mute);}
+.iv-lang-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 18px;border-bottom:1px solid var(--border);
+  background:var(--surface);
+}
+.iv-lang-toggle{display:flex;gap:3px;background:var(--surface-3);border-radius:8px;padding:3px;}
+.iv-lang-btn{
+  padding:5px 14px;border-radius:6px;border:none;
+  background:transparent;color:var(--text-mute);
+  font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;
+  transition:all 0.2s;
+}
+.iv-lang-btn.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm);}
+.iv-body{padding:16px 18px 22px;}
+.iv-section{margin-top:14px;}
+.iv-section:first-child{margin-top:0;}
+.iv-label{
+  font-size:10.5px;text-transform:uppercase;letter-spacing:0.1em;
+  font-weight:700;color:var(--cyan);margin-bottom:7px;
+}
+.iv-tldr{
+  background:rgba(6,182,212,0.08);border-left:2px solid var(--cyan);
+  padding:10px 13px;border-radius:0 6px 6px 0;
+  font-size:13.5px;color:var(--text);line-height:1.55;font-weight:500;
+}
+.iv-detail{font-size:13px;color:var(--text-mute);line-height:1.65;margin-top:10px;}
+.iv-detail strong{color:var(--text);font-weight:600;}
+.iv-tip{
+  background:rgba(139,92,246,0.07);border:1px solid rgba(139,92,246,0.2);
+  border-radius:var(--r-sm);padding:10px 13px;margin-top:12px;
+}
+.iv-tip-label{
+  font-size:10px;text-transform:uppercase;letter-spacing:0.08em;
+  font-weight:700;color:var(--violet);margin-bottom:4px;
+}
+.iv-tip-text{font-size:12.5px;color:var(--text-mute);line-height:1.55;}
+.iv-back-btn{
+  display:none;align-items:center;gap:7px;
+  padding:10px 16px;width:100%;
+  font-size:13px;color:var(--violet);font-weight:600;
+  cursor:pointer;background:none;border:none;border-bottom:1px solid var(--border);
+  font-family:inherit;
+}
+@media(max-width:899px){.iv-back-btn{display:flex;}}
+.iv-back-btn svg{width:16px;height:16px;stroke-width:2.2;}
 </style>
 </head>
 <body>
-<div class="app">
 
 <!-- ============ TOP BAR ============ -->
 <header class="topbar">
   <div class="topbar-inner">
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Navigation">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </button>
     <div class="brand">
       <div class="brand-logo">RN</div>
       <div class="brand-text">
@@ -950,6 +1119,10 @@ footer .grad-text{
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 3 3v1a3 3 0 0 1-3 3h-1v1a4 4 0 0 1-8 0v-1H7a3 3 0 0 1-3-3v-1a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4z"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/></svg>
       AI Stack
     </button>
+    <button class="tab" data-tab="interview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><path d="M12 11v4M10 13h4"/></svg>
+      Interview
+    </button>
   </div>
   <div class="search-wrap" id="searchWrap">
     <div class="search-box">
@@ -959,6 +1132,19 @@ footer .grad-text{
   </div>
   <div class="progress-bar" id="progressBar"></div>
 </header>
+
+<!-- ============ PAGE LAYOUT ============ -->
+<div class="page-wrap" id="pageWrap">
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sb-tab-label" id="sbTabLabel">Navigation</div>
+  <div class="sb-scroll" id="sbScroll"></div>
+</nav>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- MAIN CONTENT -->
+<div class="page-main">
 
 <!-- ============ TAB 1: CRASH PREP ============ -->
 <div class="tab-panel active" id="tab-prep">
@@ -3296,7 +3482,64 @@ appId: com.myapp
   Built for the next interview · <span class="grad-text">ship it</span>
 </footer>
 
-</div><!-- /app -->
+<!-- ============ TAB 4: INTERVIEW TIPS ============ -->
+<div class="tab-panel" id="tab-interview">
+
+  <section class="hero" style="background:linear-gradient(135deg,rgba(16,185,129,0.13),rgba(139,92,246,0.12));border-color:rgba(16,185,129,0.25)">
+    <div class="hero-eyebrow" style="color:var(--green)">Interview Preparation · Svenska &amp; English</div>
+    <h1 class="hero-title">Recruiter &amp; HR interview answers.</h1>
+    <p class="hero-desc">8 categories, 32 questions — with model answers in both Swedish and English. Select a question from the left sidebar to see the full answer.</p>
+    <div class="hero-stats">
+      <div class="stat-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>8 categories</div>
+      <div class="stat-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>32 questions</div>
+      <div class="stat-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>SV + EN</div>
+    </div>
+  </section>
+
+  <!-- Welcome state -->
+  <div class="iv-welcome" id="ivWelcome">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <h3>Select a question</h3>
+    <p>Choose a category and question from the left sidebar to see the full model answer.</p>
+  </div>
+
+  <!-- Answer card (hidden until question selected) -->
+  <div class="iv-qcard" id="ivQCard">
+    <button class="iv-back-btn" id="ivBackBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m15 18-6-6 6-6"/></svg>
+      Back to questions
+    </button>
+    <div class="iv-qhead">
+      <div class="iv-cat-label" id="ivCatLabel"></div>
+      <div class="iv-qtitle" id="ivQTitle"></div>
+      <div class="iv-qtitle-sub" id="ivQSub"></div>
+    </div>
+    <div class="iv-lang-row">
+      <div class="iv-lang-toggle" id="ivLangToggle">
+        <button class="iv-lang-btn active" data-lang="sv">🇸🇪 Svenska</button>
+        <button class="iv-lang-btn" data-lang="en">🇬🇧 English</button>
+      </div>
+    </div>
+    <div class="iv-body">
+      <div class="iv-section">
+        <div class="iv-label">TL;DR — kort svar</div>
+        <div class="iv-tldr" id="ivTldr"></div>
+      </div>
+      <div class="iv-section">
+        <div class="iv-label">Fullt svar</div>
+        <div class="iv-detail" id="ivDetail"></div>
+      </div>
+      <div class="iv-tip">
+        <div class="iv-tip-label">💡 Intervjutips</div>
+        <div class="iv-tip-text" id="ivTipText"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</div><!-- /page-main -->
+</div><!-- /page-wrap -->
 
 <!-- ============ FAB ============ -->
 <button class="fab" id="fab" aria-label="Quick navigation">
@@ -3330,6 +3573,9 @@ appId: com.myapp
       panels.forEach(p => p.classList.toggle('active', p.id === 'tab-'+target));
       window.scrollTo({top:0, behavior:'smooth'});
       buildSheet();
+      buildSidebar(target);
+      // Reset interview state when leaving interview tab
+      if (target !== 'interview') resetIVState();
     });
   });
 
@@ -3592,6 +3838,422 @@ appId: com.myapp
   }, {passive:true});
 
   buildSheet();
+
+  // ===== SIDEBAR =====
+  const sidebar = document.getElementById('sidebar');
+  const sidebarOverlay = document.getElementById('sidebarOverlay');
+  const menuBtn = document.getElementById('menuBtn');
+  const sbScroll = document.getElementById('sbScroll');
+  const sbTabLabel = document.getElementById('sbTabLabel');
+
+  function openSidebar(){ sidebar.classList.add('open'); sidebarOverlay.classList.add('open'); }
+  function closeSidebar(){ sidebar.classList.remove('open'); sidebarOverlay.classList.remove('open'); }
+  menuBtn.addEventListener('click', openSidebar);
+  sidebarOverlay.addEventListener('click', closeSidebar);
+  // On mobile, FAB also opens sidebar
+  const fab2 = document.getElementById('fab');
+  if(fab2) fab2.addEventListener('click', openSidebar);
+
+  // Compute topbar height for sidebar sticky offset
+  function updateSidebarTop(){
+    const tb = document.querySelector('.topbar');
+    if(tb && window.innerWidth >= 900){
+      sidebar.style.top = tb.offsetHeight + 'px';
+      sidebar.style.height = 'calc(100vh - ' + tb.offsetHeight + 'px)';
+    } else {
+      sidebar.style.top = '';
+      sidebar.style.height = '';
+    }
+  }
+  updateSidebarTop();
+  window.addEventListener('resize', updateSidebarTop, {passive:true});
+
+  function buildSidebar(tabId){
+    sbScroll.innerHTML = '';
+    if(tabId === 'interview'){
+      buildInterviewSidebar();
+    } else {
+      buildSectionsSidebar(tabId);
+    }
+  }
+
+  function buildSectionsSidebar(tabId){
+    const labels = {prep:'Crash Prep',roadmap:'Roadmap',aistack:'AI Stack'};
+    sbTabLabel.textContent = labels[tabId] || 'Navigation';
+    const panel = document.getElementById('tab-' + tabId);
+    if(!panel) return;
+    panel.querySelectorAll('[data-section]').forEach(sec => {
+      if(sec.style.display === 'none') return;
+      const numEl = sec.querySelector('.section-num');
+      const titleEl = sec.querySelector('.section-title');
+      if(!numEl || !titleEl) return;
+      const item = document.createElement('div');
+      item.className = 'sb-item';
+      item.innerHTML = '<div class="sb-num">'+numEl.textContent+'</div><span>'+titleEl.textContent+'</span>';
+      item.addEventListener('click', () => {
+        sbScroll.querySelectorAll('.sb-item').forEach(x => x.classList.remove('active'));
+        item.classList.add('active');
+        sec.classList.add('open');
+        if(window.innerWidth < 900) closeSidebar();
+        setTimeout(() => {
+          const rect = sec.getBoundingClientRect();
+          window.scrollTo({top: window.scrollY + rect.top - 80, behavior:'smooth'});
+        }, window.innerWidth < 900 ? 300 : 50);
+      });
+      sbScroll.appendChild(item);
+    });
+  }
+
+  // ===== INTERVIEW DATA =====
+  const IV_DATA = [
+    {num:1,sv:'Berätta om dig själv',en:'About yourself',questions:[
+      {id:'q1-1',sv:'Kan du berätta lite om dig själv?',en:'Can you tell me a bit about yourself?',
+        sv_tldr:'Jag är en mobilutvecklare med fokus på React Native och Expo. Jag brinner för att ta produkter hela vägen från idé till en polerad app i App Store och Google Play.',
+        sv_detail:'Jag har arbetat med React Native i [X] år och trivs allra bäst med teknisk problemlösning som har direkt påverkan på slutanvändaren. Min stack är TypeScript, Expo, TanStack Query, Zustand och Firebase. Jag har erfarenhet av hela produktlivscykeln — från arkitektsbeslut och designsamarbete till CI/CD via EAS Build och app store-lansering.',
+        sv_tip:'Håll svaret på 60–90 sekunder. Present → past → future. Avsluta med en hook mot rollen.',
+        en_tldr:"I'm a mobile developer focused on React Native and Expo. I love taking products all the way from an idea to a polished app on the App Store and Google Play.",
+        en_detail:"I've worked with React Native for [X] years and thrive most on technical problem-solving that directly impacts end users. My stack is TypeScript, Expo, TanStack Query, Zustand, and Firebase. I have experience across the full product lifecycle — from architecture decisions and design collaboration to CI/CD via EAS Build and app store launches.",
+        en_tip:'Keep it 60–90 seconds. Present → past → future. End with a hook toward the role.'},
+      {id:'q1-2',sv:'Hur började du arbeta med utveckling?',en:'How did you get started with development?',
+        sv_tldr:'Jag fastnade för programmering när jag [beskrivning] och insåg att mobilappar gav mig den direkta återkopplingen med riktiga användare som jag sökte.',
+        sv_detail:'Min första kontakt med kod var [din egen historia — kurser, hobby-projekt, jobb]. Det som drog mig in var känslan av att kunna bygga något konkret och se det fungera direkt. Att gå till mobilutveckling var ett naturligt steg när jag förstod hur stor del av folks liv som sker i appar.',
+        sv_tip:'Berätta en riktig historia. Intervjuare minns berättelser, inte CV-punkter. Max 45 sekunder.',
+        en_tldr:'I got hooked on programming when [description] and realized that mobile apps gave me the direct feedback loop with real users I was looking for.',
+        en_detail:"My first contact with code was [your own story — courses, hobby projects, job]. What pulled me in was being able to build something concrete and see it work immediately. Moving into mobile was a natural step once I understood how much of people's lives happens inside apps.",
+        en_tip:'Tell a real story. Interviewers remember stories, not resume bullets. Keep it under 45 seconds.'},
+      {id:'q1-3',sv:'Vad har du arbetat mest med de senaste åren?',en:'What have you worked most with in recent years?',
+        sv_tldr:'De senaste åren har jag fokuserat på Expo-baserade React Native-appar i TypeScript, med TanStack Query för servertillstånd och Zustand för global state.',
+        sv_detail:'Jag har jobbat på [antal] projekt med Expo Managed Workflow — allt från consumer-appar till interna verktyg. Jag har tagit ansvar för navigationsarkitektur med Expo Router, API-integrationer, Firebase och Supabase för backend, samt CI/CD med EAS Build och GitHub Actions. Dessutom har jag arbetat nära designers för att säkerställa att animationer och interaktioner känns genuint inhemska på båda plattformarna.',
+        sv_tip:'Lägg tyngdpunkten på de senaste 2 åren. Nämn specifika tekniker och din roll.',
+        en_tldr:"In recent years I've focused on Expo-based React Native apps in TypeScript, with TanStack Query for server state and Zustand for global state.",
+        en_detail:"I've worked on [number] projects using Expo Managed Workflow — everything from consumer apps to internal tools. I've taken ownership of navigation architecture with Expo Router, API integrations, Firebase and Supabase for backend, plus CI/CD with EAS Build and GitHub Actions. I've also worked closely with designers to make sure animations and interactions feel genuinely native on both platforms.",
+        en_tip:'Focus on the last 2 years. Name specific technologies and your role.'},
+      {id:'q1-4',sv:'Vilka tekniker känner du dig mest bekväm med?',en:'Which technologies are you most comfortable with?',
+        sv_tldr:'React Native med TypeScript är min hemmaplan. Expo, TanStack Query, Zustand och Firebase är mina dagliga verktyg.',
+        sv_detail:'Rangordnat: (1) React Native + Expo, (2) TypeScript — jag skriver TypeScript-first naturligt, (3) TanStack Query + Zustand — min go-to för server state och klientstate, (4) Firebase / Supabase — autentisering, databas, realtidsdata, (5) Expo Router — navigationsarkitektur. Utöver det: CI/CD via EAS Build, EAS Update och GitHub Actions.',
+        sv_tip:'Lista 4–6 tekniker med en mening per varför. Nämn inget du bara hört talas om.',
+        en_tldr:'React Native with TypeScript is my home turf. Expo, TanStack Query, Zustand, and Firebase are my daily tools.',
+        en_detail:"Ranked: (1) React Native + Expo, (2) TypeScript — I write TypeScript-first naturally, (3) TanStack Query + Zustand — my go-to for server state and client state, (4) Firebase / Supabase — auth, database, real-time data, (5) Expo Router — navigation architecture. On top of that: CI/CD via EAS Build, EAS Update, and GitHub Actions.",
+        en_tip:"List 4–6 technologies with one sentence each on why. Don't mention anything you've only heard of."}
+    ]},
+    {num:2,sv:'Vilka projekt motiverar dig mest',en:'What projects motivate you most',questions:[
+      {id:'q2-1',sv:'Vilken typ av projekt tycker du är roligast att arbeta med?',en:'What type of projects do you enjoy most?',
+        sv_tldr:'Projekt där tekniken löser ett riktigt problem för riktiga användare — inte bara "byggdes för att det gick att bygga".',
+        sv_detail:'Jag trivs bäst när produkten har ett tydligt syfte och jag kan se hur mina tekniska beslut påverkar användarupplevelsen direkt. Jag gillar komplex UX med genomtänkta animationer, offline-first-arkitektur och projekt där prestanda verkligen spelar roll. Jag uppskattar team där man diskuterar arkitektur och tar gemensamma beslut.',
+        sv_tip:'Koppla svaret till vad företaget bygger. Visa att du förstår deras produkt och att den matchar vad du brinner för.',
+        en_tldr:"Projects where the technology solves a real problem for real users — not just 'built because we could'.",
+        en_detail:"I thrive when the product has a clear purpose and I can see how my technical decisions impact the user experience. I enjoy complex UX with thoughtful animations, offline-first architecture, and projects where performance really matters. I appreciate teams where architecture is discussed openly.",
+        en_tip:"Connect your answer to what the company builds. Show you understand their product and that it matches what you're passionate about."},
+      {id:'q2-2',sv:'Vad motiverar dig mest som utvecklare?',en:'What motivates you most as a developer?',
+        sv_tldr:'Att se att det jag bygger faktiskt används och gör skillnad — kombinerat med den konstanta möjligheten att lära mig något nytt.',
+        sv_detail:'Tre saker driver mig: (1) Leverera — känslan av att skicka iväg en ny version och se användare börja använda den. (2) Lösa svåra problem — när ett tekniskt problem till slut klickar på plats. (3) Lyfta teamet — att hjälpa en kollega att förstå något, eller designa en lösning som gör alla mer produktiva.',
+        sv_tip:'Var ärlig och specifik. Undvik generiska svar som "jag gillar att lösa problem" — ge ett konkret exempel.',
+        en_tldr:'Seeing what I build actually being used and making a difference — combined with the constant opportunity to learn something new.',
+        en_detail:"Three things drive me: (1) Shipping — the feeling of pushing a new release and watching users start using it. (2) Solving hard problems — when a technical puzzle finally clicks after you've stared at it long enough. (3) Lifting the team — helping a colleague understand something, or designing a solution that makes everyone more productive.",
+        en_tip:"Be honest and specific. Avoid generic answers like 'I like solving problems' — give a concrete example."},
+      {id:'q2-3',sv:'Vad får dig att känna att du utvecklas i ditt arbete?',en:"What makes you feel like you're growing?",
+        sv_tldr:'Att regelbundet ställas inför problem jag inte löst förut — och ha kollegor och resurser för att ta mig an dem.',
+        sv_detail:'Jag mäter min tillväxt i tre dimensioner: teknisk (har jag lärt mig något nytt de senaste veckorna?), produkt (förstår jag varför vi bygger det vi bygger?), och ledarskap (kan jag hjälpa folk runt mig att bli bättre?). En miljö som stimulerar minst två av dessa tre håller mig engagerad.',
+        sv_tip:'Koppla till vad rollen faktiskt erbjuder. Visa att du har tänkt på din egen karriärutveckling.',
+        en_tldr:"Regularly facing problems I haven't solved before — and having colleagues and resources to tackle them.",
+        en_detail:"I measure my growth in three dimensions: technical (have I learned something new recently?), product (do I understand why we're building what we're building?), and leadership (can I help the people around me improve?). An environment that stimulates at least two of these three keeps me engaged.",
+        en_tip:"Connect to what the role actually offers. Show you've thought about your own career development."},
+      {id:'q2-4',sv:'Vad gillar du mest med apputveckling?',en:'What do you like most about app development?',
+        sv_tldr:"Att det är ett av de få yrken där man ser folk använda det man byggt — ibland direkt i handen på dem.",
+        sv_detail:'Apputveckling kombinerar allt jag tycker om: kreativ problemlösning, teknisk djupdykning (native APIs, animationer, perf), nära samarbete med designers, och en direkt koppling till slutanvändaren. Det finns också en unik tillfredsställelse i att navigera Apples och Googles ekosystem och faktiskt leverera en godkänd app.',
+        sv_tip:'Visa entusiasm. Det här är en öppen fråga — visa att du genuint brinner för plattformen.',
+        en_tldr:"It's one of the few jobs where you see people use what you built — sometimes literally in their hands.",
+        en_detail:"App development combines all the aspects of software I enjoy: creative problem-solving, technical depth (native APIs, animations, performance), close collaboration with designers, and a direct connection to the end user. There's also a unique satisfaction in navigating Apple's and Google's ecosystems and actually shipping an approved app.",
+        en_tip:"Show enthusiasm. This is an open question — demonstrate that you genuinely care about the platform."}
+    ]},
+    {num:3,sv:'Beskriv ett specifikt projekt',en:'Describe a specific project (Asan Aid)',questions:[
+      {id:'q3-1',sv:'Finns det något projekt du är extra stolt över?',en:"Is there a project you're particularly proud of?",
+        sv_tldr:'Asan Aid — ett projekt jag tog från idé till lansering, som hjälper [beskriv vad appen gör] och som lärde mig enormt mycket om att driva en produkt på riktigt.',
+        sv_detail:'<strong>Anpassa med din faktiska beskrivning av Asan Aid.</strong> Projektet startade som ett behov jag identifierade inom [område]. Jag ansvarade för allt från UX-arkitektur och tech stack-val till backend-integration och app store-lansering. Tekniskt använde vi [lista tekniker — Expo, TypeScript, Firebase, Supabase etc.]. Det som gör mig stolt är inte bara att appen fungerar — utan att den faktiskt används av riktiga användare och löser ett riktigt problem.',
+        sv_tip:'Ha ett specifikt nummer redo: användare, downloads, betyg, tid sparad. Siffror är mycket mer minnesvärda.',
+        en_tldr:"Asan Aid — a project I took from idea to launch, which helps [describe what the app does] and taught me an enormous amount about driving a real product.",
+        en_detail:'<strong>Customize with your actual Asan Aid description.</strong> The project started as a need I identified within [area]. I was responsible for everything from UX architecture and tech stack choices to backend integration and app store launch. We used [list technologies — Expo, TypeScript, Firebase, Supabase etc.]. What makes me proud is not just that the app works — it\'s that it\'s actually used by real users and solves a real problem.',
+        en_tip:'Have a specific number ready: users, downloads, rating, time saved. Numbers are much more memorable.'},
+      {id:'q3-2',sv:'Kan du berätta om ett projekt där du tog mycket eget ansvar?',en:'Can you tell me about a project where you took a lot of ownership?',
+        sv_tldr:'Med Asan Aid var jag ensam ansvarig för allt från arkitektur till distribution — det gav mig en djupare förståelse för produktutveckling i sin helhet.',
+        sv_detail:'Jag ägde: (1) Produktdefinition och feature-prioritering, (2) UI/UX-design och implementation, (3) Backend-arkitektur med [tekniker], (4) Native-konfig för iOS och Android, (5) CI/CD via EAS Build, (6) App Store och Google Play submission och review-process, (7) Crash monitoring via Sentry och iterationer baserade på användarfeedback.',
+        sv_tip:'Visa att du förstår hela produktlivscykeln, inte bara kodskrivning. Intervjuare söker bredd och mognad.',
+        en_tldr:'With Asan Aid I was solely responsible for everything from architecture to distribution — it gave me a deeper understanding of product development as a whole.',
+        en_detail:'I owned: (1) Product definition and feature prioritization, (2) UI/UX design and implementation, (3) Backend architecture with [technologies], (4) Native config for iOS and Android, (5) CI/CD via EAS Build, (6) App Store and Google Play submission and review process, (7) Crash monitoring via Sentry and iterations based on user feedback.',
+        en_tip:'Show that you understand the full product lifecycle, not just writing code. Interviewers are looking for breadth and maturity.'},
+      {id:'q3-3',sv:'Hur gick du från idé till färdig produkt?',en:'How did you go from idea to finished product?',
+        sv_tldr:'Idé → research → MVP-definition → iterativ byggfas → beta-test → app store review → lansering → feedback-loop.',
+        sv_detail:'Processen för Asan Aid: (1) Identifierade problemet och validerade det. (2) Skissade flödet och valde minsta möjliga tech stack. (3) Byggde en MVP med kärnflödena klar på [tidsram]. (4) Testade med beta-användare via TestFlight och Play Internal Testing. (5) Implementerade feedback, fixade crashes, polerade UX. (6) Skickade in till App Store och Google Play. (7) Lanserade och satte upp analytics och crash monitoring.',
+        sv_tip:'Strukturera med konkreta steg och tidsramar. Det visar att du har en process, inte bara "kodar tills det fungerar".',
+        en_tldr:'Idea → research → MVP definition → iterative build → beta test → app store review → launch → feedback loop.',
+        en_detail:"The Asan Aid process: (1) Identified the problem and validated it. (2) Sketched the flow and chose the smallest viable tech stack. (3) Built an MVP with core flows ready in [timeframe]. (4) Tested with beta users via TestFlight and Play Internal Testing. (5) Implemented feedback, fixed crashes, polished UX. (6) Submitted to App Store and Google Play. (7) Launched and set up analytics and crash monitoring.",
+        en_tip:"Structure with concrete steps and timeframes. It shows you have a process, not just 'write code until it works'."},
+      {id:'q3-4',sv:'Vilka utmaningar hade ni i projektet och hur löste du dem?',en:'What challenges did you face and how did you solve them?',
+        sv_tldr:'[Välj en verklig teknisk utmaning från Asan Aid och beskriv den med STAR-strukturen.]',
+        sv_detail:'<strong>Mall (STAR):</strong> Situation: [Beskriv projektet/kontexten]. Utmaning: [Vad var det tekniska problemet?]. Vad jag försökte: [Första approach + varför det inte fungerade]. Lösning: [Vad som löste det]. Resultat: [Mätbart utfall]. Lärdom: [Vad du tar med dig].',
+        sv_tip:'Välj en utmaning som kräver ingenjörsomdöme. "Vi fixade en bugg" räcker inte — "vi identifierade en race condition i auth-flödet" är bättre.',
+        en_tldr:'[Choose a real technical challenge from Asan Aid and describe it with the STAR structure.]',
+        en_detail:"<strong>Template (STAR):</strong> Situation: [Describe the project/context]. Challenge: [What was the technical problem?]. What I tried: [First approach + why it didn't work]. Solution: [What resolved it]. Result: [Measurable outcome]. Learning: [What you take away].",
+        en_tip:"Choose a challenge that required engineering judgment. 'We fixed a bug' isn't enough — 'we identified a race condition in the auth flow' is better."}
+    ]},
+    {num:4,sv:'Hur du arbetar i team',en:'How you work in a team',questions:[
+      {id:'q4-1',sv:'Hur skulle du beskriva din arbetsstil?',en:'How would you describe your working style?',
+        sv_tldr:'Jag är strukturerad och kommunikativ — jag föredrar att klargöra krav tidigt, iterera snabbt och hålla teamet informerat under vägen.',
+        sv_detail:'Jag planerar genomtänkt men levererar iterativt — hellre en fungerande version tidigt och förbättringar löpande, än perfekt kod som levereras sent. Jag kommunicerar proaktivt om jag stöter på hinder istället för att blockeras tyst. Jag bryr mig lika mycket om kodkvalitet som leveranshastighet.',
+        sv_tip:'Var konkret och välj 2–3 egenskaper du faktiskt visar. Undvik klichéer som "team-player" utan förklaring.',
+        en_tldr:"I'm structured and communicative — I prefer to clarify requirements early, iterate quickly, and keep the team informed along the way.",
+        en_detail:'I plan deliberately but deliver iteratively — I prefer a working version early and improvements continuously over perfect code delivered late. I communicate proactively when I hit blockers instead of getting quietly stuck. I care equally about code quality and delivery speed.',
+        en_tip:'Be specific and choose 2–3 traits you actually demonstrate. Avoid clichés like "team player" without explaining what that means.'},
+      {id:'q4-2',sv:'Föredrar du att arbeta självständigt eller i team?',en:'Do you prefer working independently or in a team?',
+        sv_tldr:'Jag trivs med båda — men kombinationen är starkast. Jag behöver fokuserad tid ensam för att tänka och bygga, men värdesätter teamets perspektiv.',
+        sv_detail:'Jag är mest produktiv när jag har autonomi att implementera lösningar men fortfarande har kollegor att bolla med om arkitektur och design. Jag initierar gärna designdiskussioner tidigt, arbetar sedan självständigt igenom implementationen, och delar upp arbetet i PRs med tydlig kontext för reviewers.',
+        sv_tip:'Säg inte "det beror på" utan förklaring. Ge ett exempel på när du arbetat väl självständigt och ett när teamarbetet var avgörande.',
+        en_tldr:"I thrive in both — but the combination is strongest. I need focused solo time to think and build, but value the team's perspective.",
+        en_detail:"I'm most productive when I have autonomy to implement solutions but still have colleagues to bounce ideas off. I like to initiate design discussions early, then work independently through the implementation, breaking work into PRs with clear context for reviewers.",
+        en_tip:"Don't say 'it depends' without explaining. Give an example of when you worked well independently and one where teamwork was decisive."},
+      {id:'q4-3',sv:'Hur samarbetar du med designers och andra utvecklare?',en:'How do you collaborate with designers and developers?',
+        sv_tldr:'Med designers: teknisk feedback tidigt för att undvika omarbete. Med developers: code reviews, delad kodstandard och öppen kommunikation kring blockers.',
+        sv_detail:'Med designers: Jag deltar i design-reviews och lyfter tidigt om något är svårt att implementera eller om det finns ett bättre native-alternativ. Med andra developers: Jag tar code reviews på allvar och ger specifik, konstruktiv feedback. Jag dokumenterar arkitekturbeslut så att teamet förstår varför, inte bara hur.',
+        sv_tip:'Ge ett konkret exempel på ett designsamarbete eller code review som ledde till ett bättre resultat.',
+        en_tldr:"With designers: technical feedback early to avoid rework. With developers: code reviews, shared standards, and open communication about blockers.",
+        en_detail:"With designers: I participate in design reviews and flag early if something is hard to implement or if there's a better native alternative. With other developers: I take code reviews seriously and give specific, constructive feedback. I document architecture decisions so the team understands why, not just how.",
+        en_tip:'Give a concrete example of a design collaboration or code review that led to a better outcome.'},
+      {id:'q4-4',sv:'Hur brukar du kommunicera i projekt?',en:'How do you typically communicate in projects?',
+        sv_tldr:'Kort och asynkront i det dagliga — men synkront och direkt när något är blockat eller kräver ett beslut.',
+        sv_detail:'Jag föredrar skriftlig kommunikation för status och dokumentation (Slack, PR-beskrivningar, kommentarer) — det ger en spårbar historik. För komplexa diskussioner föredrar jag ett kort möte framför en lång Slack-tråd. Jag är tydlig med när jag är blockad och eskalerar proaktivt.',
+        sv_tip:'Nämn konkreta kommunikationsvanor (t.ex. hur du skriver PR-beskrivningar). Det visar mognadsgrad.',
+        en_tldr:'Brief and async in day-to-day work — but synchronous and direct when something is blocked or requires a decision.',
+        en_detail:"I prefer written communication for status and documentation (Slack, PR descriptions, comments) — it creates a traceable history. For complex discussions I prefer a short meeting over a long Slack thread. I'm clear about when I'm blocked and escalate proactively.",
+        en_tip:'Mention specific communication habits (e.g. how you write PR descriptions, how you report blockers). It shows maturity.'}
+    ]},
+    {num:5,sv:'Din största styrka',en:'Your greatest strength',questions:[
+      {id:'q5-1',sv:'Vad är din största styrka som utvecklare?',en:'What is your greatest strength as a developer?',
+        sv_tldr:'Förmågan att ta ansvar för hela produkten — inte bara min del av koden — och att hålla hög kvalitet även under tidspress.',
+        sv_detail:'[Välj en styrka som är genuint din och backa upp den med ett exempel.] En styrka som återkommer i feedback jag fått är [styrka]. Till exempel, i Asan Aid-projektet visade det sig när jag [konkret situation]. Jag tror det beror på [förklaring/ursprung].',
+        sv_tip:'En styrka utan ett exempel är bara ett påstående. Ha alltid ett konkret miniexempel redo.',
+        en_tldr:"The ability to take ownership of the whole product — not just my part of the code — and to maintain high quality even under time pressure.",
+        en_detail:"[Choose a strength that's genuinely yours and back it up with an example.] A strength that comes up repeatedly in feedback I've received is [strength]. For example, in the Asan Aid project it showed when I [concrete situation]. I think it's because [explanation].",
+        en_tip:'A strength without an example is just an assertion. Always have a concrete mini-example ready.'},
+      {id:'q5-2',sv:'Vad skiljer dig från andra utvecklare?',en:'What sets you apart from other developers?',
+        sv_tldr:'Kombinationen av teknisk bredd och förmågan att tänka som en produktmänniska — jag frågar alltid "varför?" innan "hur?".',
+        sv_detail:'De flesta bra developers kan skriva bra kod. Det som skiljer mig är: (1) Jag tar ansvar för hela produktlivscykeln, inte bara min del. (2) Jag kommunicerar proaktivt kring tekniska begränsningar. (3) Jag har faktiskt skickat appar till båda stores och navigerat review-processen.',
+        sv_tip:'Undvik att säga "jag är bättre" — säg "jag är annorlunda" och förklara hur. Konkreta exempel trumfar alltid.',
+        en_tldr:"The combination of technical breadth and the ability to think like a product person — I always ask 'why?' before 'how?'.",
+        en_detail:"Most good developers can write good code. What sets me apart is: (1) I take ownership of the full product lifecycle. (2) I communicate proactively about technical constraints. (3) I've actually shipped apps to both stores and navigated the review process.",
+        en_tip:"Avoid saying 'I'm better' — say 'I'm different' and explain how. Concrete examples always beat assertions."},
+      {id:'q5-3',sv:'Vilka egenskaper uppskattar ett team hos dig?',en:'What qualities does a team appreciate in you?',
+        sv_tldr:'Pålitlighet, kommunikation och förmågan att lyfta andras arbete via tydliga PR-beskrivningar och dokumentation.',
+        sv_detail:'Feedback jag fått pekar på: (1) Jag levererar på vad jag lovar, eller kommunicerar i god tid. (2) Mina code reviews är specifika och konstruktiva. (3) Jag dokumenterar beslut och arkitektur så att nästa person kan förstå utan att fråga mig.',
+        sv_tip:'Basera svaret på faktisk feedback du fått. Det ökar trovärdigheten.',
+        en_tldr:"Reliability, communication, and the ability to lift others' work through clear PR descriptions and documentation.",
+        en_detail:"Feedback I've received points to: (1) I deliver what I promise, or communicate well in advance when that changes. (2) My code reviews are specific and constructive. (3) I document decisions and architecture so the next person can understand without asking me.",
+        en_tip:"Base the answer on feedback you've actually received — not just what you think about yourself."},
+      {id:'q5-4',sv:'Vad är du bäst på?',en:"What are you best at?",
+        sv_tldr:'Att bygga appar som känns genuint inhemska — med rätt animationer, prestanda och hantering av offline-scenarion.',
+        sv_detail:'Om jag väljer ett specifikt tekniskt område: jag är stark på att designa ett bra data flow i en RN-app — hur server state, lokal state och UI hänger ihop på ett maintainable och snabbt sätt. Jag vet när man ska använda TanStack Query vs Zustand vs lokal state, och varför det spelar roll.',
+        sv_tip:'Ha ett "ess i rockärmen" — ett tekniskt ämne du kan prata om i 5 minuter med djup och entusiasm.',
+        en_tldr:"Building apps that feel genuinely native — with the right animations, performance, and proper handling of offline scenarios.",
+        en_detail:"If I pick one specific technical area: I'm strong at designing good data flow in an RN app — how server state, local state, and UI connect in a maintainable and fast way. I know when to use TanStack Query vs Zustand vs local state, and why it matters.",
+        en_tip:"Have an 'ace up your sleeve' — a technical topic you can talk about for 5 minutes with depth and enthusiasm."}
+    ]},
+    {num:6,sv:'Hur du hanterar problem',en:'How you handle challenges',questions:[
+      {id:'q6-1',sv:'Berätta om en teknisk utmaning du stött på.',en:"Tell me about a technical challenge you've faced.",
+        sv_tldr:'[Välj en utmaning med STAR: Situation, Task, Action, Result. Ha den inövad på under 90 sekunder.]',
+        sv_detail:'<strong>Mall:</strong> Situation: [Projektet/kontexten]. Utmaning: [Det tekniska problemet]. Vad jag försökte: [Första approach + varför det misslyckades]. Lösning: [Vad som löste det]. Resultat: [Mätbart utfall — FPS, tid, crash rate etc.]. Lärdom: [Insikt].',
+        sv_tip:'Välj något som kräver ingenjörsomdöme. "Vi fixade en bugg" räcker inte — "vi identifierade en race condition i token-refresh" är bättre.',
+        en_tldr:'[Choose a challenge with STAR: Situation, Task, Action, Result. Have it rehearsed and under 90 seconds.]',
+        en_detail:"<strong>Template:</strong> Situation: [Project/context]. Challenge: [Technical problem]. What I tried: [First approach + why it failed]. Solution: [What resolved it]. Result: [Measurable outcome — FPS, time, crash rate etc.]. Learning: [Insight].",
+        en_tip:"Choose something requiring engineering judgment. 'We fixed a bug' isn't enough — 'we identified a race condition in the token refresh' is better."},
+      {id:'q6-2',sv:'Vad gör du när du fastnar i ett problem?',en:"What do you do when you're stuck?",
+        sv_tldr:'Jag strukturerar det: reproducera → isolera → hypotes → testa. Och jag vet när det är dags att be om hjälp.',
+        sv_detail:'Min process: (1) Reproducera konsekvent. (2) Minska ytan — kommentera bort kod tills problemet försvinner. (3) Formulera en hypotes skriftligt. (4) Testa hypotesen. (5) Efter [tidsram]: ta en paus, hjärnan löser problem i bakgrunden. (6) Fortfarande fast → be en kollega om en "rubber duck"-session. Jag använder också AI-verktyg för second opinion på stack traces.',
+        sv_tip:'Visa ett systematiskt tillvägagångssätt. Nämn konkreta debugging-verktyg (Sentry, React DevTools, adb logcat).',
+        en_tldr:"I structure it: reproduce → isolate → hypothesis → test. And I know when it's time to ask for help.",
+        en_detail:"My process: (1) Reproduce consistently. (2) Reduce the surface — comment out code until the problem disappears. (3) Write down a hypothesis. (4) Test the hypothesis. (5) After [timeframe]: step away briefly. (6) Still stuck → ask a colleague for a rubber duck session. I also use AI tools for a second opinion on stack traces.",
+        en_tip:'Show a systematic approach. Mention concrete debugging tools (Sentry, React DevTools, adb logcat).'},
+      {id:'q6-3',sv:'Hur hanterar du stress eller press i projekt?',en:'How do you handle stress or pressure in projects?',
+        sv_tldr:'Jag hanterar press bäst genom tydlig prioritering och tidig kommunikation — hellre säga "det ryms inte" i vecka tre än på dag X.',
+        sv_detail:'Under press prioriterar jag: (1) Vad är blocking? — löser det först. (2) Vad kan skäras ned till MVP? — kommunicerar det proaktivt. (3) Bryta ner arbetet i timmar, inte "klart snart". Jag har lärt mig att det farligaste under tidspress är att ge lugnande svar utan grund.',
+        sv_tip:'Undvik "jag arbetar bara hårdare" — visa att du kan prioritera och kommunicera under press.',
+        en_tldr:"I handle pressure best through clear prioritization and early communication — better to say 'this won't fit' in week three than on day X.",
+        en_detail:"Under pressure I prioritize: (1) What is blocking? — resolve that first. (2) What can be cut to MVP? — communicate proactively. (3) Break work down to hours, not 'almost done.' I've learned that the most dangerous thing under pressure is giving reassuring answers without basis.",
+        en_tip:"Avoid 'I just work harder' — show you can prioritize and communicate under pressure."},
+      {id:'q6-4',sv:'Hur brukar du felsöka när något inte fungerar?',en:"How do you typically debug when something isn't working?",
+        sv_tldr:'Jag kollar Metro-loggar och native-loggar parallellt, använder React DevTools, och följer ett systematiskt isoleringsflöde.',
+        sv_detail:'Mitt flöde: (1) Reproducera konsekvent — plattformsspecifikt? enhetsspecifikt? datadrivet? (2) Metro (JS-fel) och native-loggar parallellt (adb logcat / Xcode-konsol). (3) React DevTools för UI-problem. (4) Hermes-profiler för perf-problem. (5) Sentry för produktionsproblem. (6) AI-verktyg för second opinion på felmeddelanden.',
+        sv_tip:'Nämn specifika verktyg du faktiskt använder. "Console.log och Google" räcker inte.',
+        en_tldr:"I check Metro logs and native logs in parallel, use React DevTools, and follow a systematic isolation flow.",
+        en_detail:"My flow: (1) Reproduce consistently — platform-specific? device-specific? data-driven? (2) Metro (JS errors) and native logs in parallel (adb logcat / Xcode console). (3) React DevTools for UI problems. (4) Hermes profiler for performance. (5) Sentry for production issues. (6) AI tools for second opinion on error messages.",
+        en_tip:"Mention specific tools you actually use. 'Console.log and Google' isn't enough for a senior answer."}
+    ]},
+    {num:7,sv:'AI och moderna verktyg',en:'AI and modern tools',questions:[
+      {id:'q7-1',sv:'Har du använt AI-verktyg i ditt arbete?',en:'Have you used AI tools in your work?',
+        sv_tldr:'Ja, dagligen. Cursor för komplex multi-fil-kod, Copilot för flödesbaserad autocomplete, Claude för djupare resonemang och debugging.',
+        sv_detail:'Jag har integrerat AI-verktyg i mitt arbetsflöde: Cursor (agent-mode för scaffolding och refaktorering), GitHub Copilot (autocomplete och inline suggestions), Claude Code (för att debugga native-fel och arkitekturbeslut med full kodkontext). Jag granskar alltid genererad kod kritiskt — AI producerar ibland trovärdigt men fel kod.',
+        sv_tip:'Nämn specifika verktyg och hur du faktiskt använder dem. Undvik vaga påståenden.',
+        en_tldr:'Yes, daily. Cursor for complex multi-file work, Copilot for flow-state autocomplete, Claude for deeper reasoning and debugging.',
+        en_detail:"I've integrated AI tools into my workflow: Cursor (agent mode for scaffolding and refactoring), GitHub Copilot (autocomplete and inline suggestions), Claude Code (for debugging native errors and architecture decisions that need full code context). I always critically review generated code — AI sometimes produces plausible but incorrect code.",
+        en_tip:"Name specific tools and how you actually use them. Avoid vague claims like 'I use ChatGPT sometimes'."},
+      {id:'q7-2',sv:'Vad tycker du om GitHub Copilot eller ChatGPT?',en:'What do you think about tools like GitHub Copilot or ChatGPT?',
+        sv_tldr:'De är genuint transformativa för rätt användningsfall — men de kräver ingenjörsomdöme för att använda väl.',
+        sv_detail:'Copilot är bäst för boilerplate, test-generering och välkända mönster. Claude/ChatGPT är bäst för planering, förklaring och arkitekturdiskussioner. Begränsningar: de hallucinerar, kan ha inaktuell info, och säkerhetskänslig kod ska alltid granskas manuellt. Jag ser dem som en extremt kunnig junior kollega — snabb och hjälpsam, men du verifierar alltid arbetet.',
+        sv_tip:'Visa en nyanserad syn — varken "det löser allt" eller "jag litar inte på det". Intervjuare letar efter teknisk mognad.',
+        en_tldr:"They're genuinely transformative for the right use cases — but they require engineering judgment to use well.",
+        en_detail:"Copilot is best for boilerplate, test generation, and well-known patterns. Claude/ChatGPT is best for planning, explanation, and architecture discussions. Limitations: they hallucinate, may have outdated info, and security-sensitive code should always be reviewed manually. I see them as an extremely knowledgeable junior colleague — fast and helpful, but you always verify the work.",
+        en_tip:"Show a nuanced view — neither 'it solves everything' nor 'I don't trust it.' Interviewers look for technical maturity."},
+      {id:'q7-3',sv:'Hur tror du AI kommer påverka utvecklare framöver?',en:'How do you think AI will impact developers going forward?',
+        sv_tldr:'AI tar bort friktionen i boilerplate och debugging. Premiumvärdet förflyttas till arkitektur, produktomdöme och systemtänkande.',
+        sv_detail:'Kortsiktigt: drastiskt ökad produktivitet för rutinuppgifter. Förväntningarna på leveranstakt ökar. Medellångsiktigt: fokus skiftar mot "rätt sak att bygga" och "korrekt arkitektur". Seniors som kan styra AI väl och ha god produktkännedom blir mer värdefulla, inte mindre.',
+        sv_tip:'Visa att du har tänkt strategiskt på detta. Det är en populär fråga och ett bra svar signalerar intellektuell mognad.',
+        en_tldr:"AI removes the friction from boilerplate and debugging. Premium value shifts to architecture, product judgment, and systems thinking.",
+        en_detail:"Short term: dramatically increased productivity on routine tasks. Delivery pace expectations increase. Medium term: focus shifts toward 'the right thing to build' and 'correct architecture.' Seniors who can direct AI well and have strong product sense become more valuable, not less.",
+        en_tip:"Show you've thought about this strategically. It's a popular question and a good answer signals intellectual maturity."},
+      {id:'q7-4',sv:'Hur använder du AI på ett smart och säkert sätt?',en:'How do you use AI smartly and safely?',
+        sv_tldr:'Rätt verktyg för rätt uppgift, alltid kritisk granskning, och hårda gränser för vad AI inte ska röra.',
+        sv_detail:'Mina principer: (1) Boilerplate och tester → AI är utmärkt. (2) Arkitektur och affärslogik → AI ger input, men beslutet är mitt. (3) Säkerhetskritisk kod → mänsklig granskning first. (4) Jag granskar alltid genererad kod rad för rad innan commit. (5) Jag delar aldrig kunddata, tokens eller affärshemligheter med externa AI-tjänster.',
+        sv_tip:'Nämn konkreta gränser och principer. Det visar säkerhetsmedvetenhet och professionalism.',
+        en_tldr:"Right tool for the right task, always critical review, and hard limits on what AI shouldn't touch.",
+        en_detail:"My principles: (1) Boilerplate and tests → AI is excellent. (2) Architecture and business logic → AI can give input, but the decision is mine. (3) Security-critical code → human review first. (4) I always review generated code line by line before committing. (5) I never share customer data, tokens, or business secrets with external AI services.",
+        en_tip:'Name concrete limits and principles. It shows security awareness and professionalism.'}
+    ]},
+    {num:8,sv:'Vanliga recruiter-frågor',en:'Common recruiter questions',questions:[
+      {id:'q8-1',sv:'Varför är du intresserad av Compileit?',en:'Why are you interested in Compileit?',
+        sv_tldr:'[Anpassa! Nämn något specifikt om Compileit — deras produkt, kultur, stack — inte bara "det låter bra".]',
+        sv_detail:'Struktur: (1) Vad du vet om dem som är specifikt och relevant. (2) Varför det matchar vad du söker. (3) Vad du kan bidra med. <strong>Exempel:</strong> "Jag har följt Compileits arbete inom [område] och är imponerad av [specifik sak]. Det matchar det jag söker — ett team med hög teknisk ambition. Baserat på vad jag sett tror jag min erfarenhet av [X] kan tillföra direkt värde."',
+        sv_tip:'Research Compileit noggrant innan intervjun. Recruiter-motivationsfrågor är enkla poäng — ge inte ett generiskt svar.',
+        en_tldr:"[Customize! Mention something specific about Compileit — their product, culture, stack — not just 'it sounds like a good company'.]",
+        en_detail:'Structure: (1) What you know about them that\'s specific and relevant. (2) Why it matches what you\'re looking for. (3) What you can contribute. <strong>Example:</strong> "I\'ve been following Compileit\'s work in [area] and am impressed by [specific thing]. It matches what I\'m looking for — a team with high technical ambition. Based on what I\'ve seen, I believe my experience with [X] can add direct value."',
+        en_tip:"Research Compileit thoroughly before the interview. Recruiter motivation questions are easy points — don't give a generic answer."},
+      {id:'q8-2',sv:'Vad söker du i din nästa roll?',en:'What are you looking for in your next role?',
+        sv_tldr:'Teknisk utmaning, autonomi att fatta beslut, och ett team jag kan lära mig från — helst med ett problem jag brinner för.',
+        sv_detail:'Jag söker tre saker: (1) Teknisk djuphet — projekt med ordentliga ingenjörsproblem att lösa. (2) Autonomi och förtroende — att kunna ta tekniska beslut och äga resultaten. (3) Tillväxt — ett team med hög standard och en kultur som värderar lärande.',
+        sv_tip:'Koppla vad du söker till det rollen erbjuder. Visa att du gjort din research.',
+        en_tldr:"Technical challenge, autonomy to make decisions, and a team I can learn from — ideally with a problem I care about.",
+        en_detail:"I'm looking for three things: (1) Technical depth — projects with real engineering problems to solve. (2) Autonomy and trust — being able to make technical decisions and own the outcomes. (3) Growth — a team with high standards and a culture that values learning.",
+        en_tip:"Connect what you're looking for to what the role actually offers. Show you've done your research."},
+      {id:'q8-3',sv:'Hur ser du på din framtid inom utveckling?',en:'How do you see your future in development?',
+        sv_tldr:'Jag vill bli djupare teknisk expert på mobilutveckling och gradvis ta mer ledarskapsansvar — utan att förlora kontakten med kod.',
+        sv_detail:'På 1–2 år: Fördjupa min expertis inom [specifikt område] och bidra mer till arkitekturbeslut. På 3–5 år: Ta mer tech lead-ansvar, mentorera andra och ha tydlig inverkan på produktens tekniska riktning. Jag ser inte en strikt rörelse mot "manager" — de bästa ingenjörerna jag känner är fortfarande djupa i koden vid 40.',
+        sv_tip:'Visa ambition men var realistisk. "Bli CTO om 2 år" låter ihåligt — "bli den tekniska rösten i teamet" är trovärdigt.',
+        en_tldr:"I want to become a deeper technical expert in mobile development and gradually take on more leadership — without losing touch with actual code.",
+        en_detail:"In 1–2 years: deepen my expertise in [specific area] and contribute more to architecture decisions. In 3–5 years: take on more tech lead responsibility, mentor others, and have a clear impact on the product's technical direction. I don't see a strict movement toward 'manager' — the best engineers I know are still deep in the code at 40.",
+        en_tip:"Show ambition but be realistic. 'I want to be CTO in 2 years' sounds hollow — 'I want to be the technical voice in my team' is credible."},
+      {id:'q8-4',sv:'Vad är viktigt för dig i ett team eller företag?',en:'What is important to you in a team or company?',
+        sv_tldr:'Psykologisk trygghet, teknisk ärlighet, och en kultur där man lär sig av misstag istället för att gömma dem.',
+        sv_detail:'De tre sakerna som betyder mest: (1) Psykologisk trygghet — att man kan lyfta ett problem utan att bli straffad. (2) Teknisk ambition — ett team som genuint bryr sig om kodkvalitet och arkitektur. (3) Ärlighet i kommunikation — direktfeedback-kultur hellre än "allt är bra".',
+        sv_tip:'Säg inte bara "bra teamkänsla" — ge specifika egenskaper och förklara varför de är viktiga.',
+        en_tldr:"Psychological safety, technical honesty, and a culture where you actually learn from mistakes instead of hiding them.",
+        en_detail:"The three things that matter most: (1) Psychological safety — being able to raise a problem without being penalized. (2) Technical ambition — a team that genuinely cares about code quality and architecture. (3) Honesty in communication — direct feedback culture over pretending everything is fine.",
+        en_tip:"Don't just say 'good team spirit' — give specific qualities and explain why they matter to you."},
+      {id:'q8-5',sv:'Är du öppen för att arbeta från kontoret?',en:'Are you open to working from the office?',
+        sv_tldr:'Ja, jag är öppen för [ditt faktiska svar]. Jag värdesätter spontan kommunikation på kontoret men behöver också fokuserad tid för djuparbete.',
+        sv_detail:'[Anpassa till din faktiska situation.] Mall: "Ja, absolut. Jag uppskattar kontorsarbete för team-dynamics och spontana diskussioner. Jag arbetar bra i en hybrid-modell — på kontoret [X] dagar i veckan och hemma för djupfokuserat arbete." Var ärlig om din preferens — det skapar problem om du ljuger och får jobbet.',
+        sv_tip:'Det här är en enkel fråga — ge ditt faktiska svar. Fråga gärna om deras policy innan du svarar.',
+        en_tldr:"Yes, I'm open to [your actual answer]. I value spontaneous communication at the office but also need focused time for deep work.",
+        en_detail:"[Customize to your actual situation.] Template: \"Yes, absolutely. I appreciate office work for team dynamics and spontaneous discussions. I work well in a hybrid model — in the office [X] days a week and home for deep focused work.\" Be honest about your preference — lying creates problems if you get the job.",
+        en_tip:"This is a simple question — give your actual answer. Don't hesitate to ask about their policy first."},
+      {id:'q8-6',sv:'När skulle du kunna börja?',en:'When could you start?',
+        sv_tldr:'[Ge ditt faktiska datum baserat på eventuell uppsägningstid.]',
+        sv_detail:'Om du kan börja snabbt: "Jag kan börja [datum]." Med uppsägningstid: "Jag har [X] månaders uppsägningstid, kan börja [datum]." Mall: "Jag vill avsluta mina nuvarande åtaganden ordentligt — jag kan börja [datum] och garanterar ett smidigt onboarding." Tips: Fråga aldrig vad DERAS tidslinje är utan att ge ditt svar först.',
+        sv_tip:'Ha ett exakt datum redo. "Så snart som möjligt" låter desperat. "Om 4 veckor" låter professionellt.',
+        en_tldr:'[Give your actual date based on any notice period.]',
+        en_detail:"If you can start quickly: \"I can start on [date].\" With a notice period: \"I have a [X] month notice period, can start [date].\" Template: \"I want to properly finish my current commitments — I can start [date] and guarantee a smooth onboarding.\" Tip: Don't ask what their timeline is before giving your own answer.",
+        en_tip:"Have an exact date ready. 'As soon as possible' sounds desperate. 'In 4 weeks' sounds professional."}
+    ]}
+  ];
+
+  // ===== BUILD INTERVIEW SIDEBAR =====
+  function buildInterviewSidebar(){
+    sbTabLabel.textContent = 'Interview Tips';
+    IV_DATA.forEach(cat => {
+      const catEl = document.createElement('div');
+      catEl.className = 'sb-cat';
+      catEl.innerHTML =
+        '<div class="sb-cat-header"><div class="sb-num sb-cat-num">'+cat.num+'</div>'+
+        '<span style="flex:1;line-height:1.3">'+cat.sv+'</span>'+
+        '<span class="sb-cat-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m6 9 6 6 6-6"/></svg></span></div>'+
+        '<div class="sb-cat-qs"></div>';
+      const header = catEl.querySelector('.sb-cat-header');
+      const qs = catEl.querySelector('.sb-cat-qs');
+      header.addEventListener('click', () => catEl.classList.toggle('open'));
+      cat.questions.forEach(q => {
+        const qEl = document.createElement('div');
+        qEl.className = 'sb-question';
+        qEl.dataset.id = q.id;
+        qEl.textContent = q.sv;
+        qEl.addEventListener('click', () => {
+          sbScroll.querySelectorAll('.sb-question').forEach(x => x.classList.remove('active'));
+          qEl.classList.add('active');
+          showIVAnswer(cat, q);
+          if(window.innerWidth < 900) closeSidebar();
+        });
+        qs.appendChild(qEl);
+      });
+      sbScroll.appendChild(catEl);
+    });
+  }
+
+  // ===== INTERVIEW ANSWER PANEL =====
+  let ivCurrentCat = null, ivCurrentQ = null;
+  let ivLang = 'sv';
+
+  function showIVAnswer(cat, q){
+    ivCurrentCat = cat; ivCurrentQ = q;
+    const welcome = document.getElementById('ivWelcome');
+    const card = document.getElementById('ivQCard');
+    if(welcome) welcome.style.display = 'none';
+    card.classList.add('show');
+    renderIVContent();
+  }
+
+  function resetIVState(){
+    ivCurrentCat = null; ivCurrentQ = null; ivLang = 'sv';
+    const welcome = document.getElementById('ivWelcome');
+    const card = document.getElementById('ivQCard');
+    if(welcome) welcome.style.display = '';
+    if(card) card.classList.remove('show');
+    // reset lang buttons
+    document.querySelectorAll('.iv-lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === 'sv'));
+  }
+
+  function renderIVContent(){
+    if(!ivCurrentCat || !ivCurrentQ) return;
+    const q = ivCurrentQ, cat = ivCurrentCat, l = ivLang;
+    const pfx = l === 'sv' ? 'sv_' : 'en_';
+    document.getElementById('ivCatLabel').textContent = cat.num+'. '+(l==='sv'?cat.sv:cat.en);
+    document.getElementById('ivQTitle').textContent = l==='sv' ? q.sv : q.en;
+    document.getElementById('ivQSub').textContent = l==='sv' ? q.en : q.sv;
+    document.getElementById('ivTldr').innerHTML = q[pfx+'tldr'] || '';
+    document.getElementById('ivDetail').innerHTML = q[pfx+'detail'] || '';
+    document.getElementById('ivTipText').innerHTML = q[pfx+'tip'] || '';
+    // update label on iv-label for detail section based on lang
+    const detailLabel = document.querySelector('#ivQCard .iv-section:nth-child(2) .iv-label');
+    if(detailLabel) detailLabel.textContent = l==='sv' ? 'Fullt svar' : 'Full answer';
+    const tldrLabel = document.querySelector('#ivQCard .iv-section:first-child .iv-label');
+    if(tldrLabel) tldrLabel.textContent = l==='sv' ? 'TL;DR — kort svar' : 'TL;DR — short answer';
+    const tipLabel = document.querySelector('#ivQCard .iv-tip .iv-tip-label');
+    if(tipLabel) tipLabel.textContent = l==='sv' ? '💡 Intervjutips' : '💡 Interview tip';
+  }
+
+  // Language toggle
+  document.querySelectorAll('.iv-lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.iv-lang-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ivLang = btn.dataset.lang;
+      renderIVContent();
+    });
+  });
+
+  // Back button (mobile)
+  const ivBackBtn = document.getElementById('ivBackBtn');
+  if(ivBackBtn) ivBackBtn.addEventListener('click', () => {
+    openSidebar();
+  });
+
+  // Init sidebar on load
+  buildSidebar('prep');
+
 })();
 </script>
 
